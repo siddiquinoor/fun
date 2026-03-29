@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Solar System</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: sans-serif;
+  }
+
+  .viewport {
+    position: relative;
+    width: min(100vw, calc(100vh * 9 / 16));
+    height: min(100vh, calc(100vw * 16 / 9));
+    overflow: hidden;
+    background: radial-gradient(ellipse at 30% 20%, #0d0a2e 0%, #000005 60%, #000 100%);
+  }
+
+  /* ── Galaxy / nebula layers ── */
+  .galaxy {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 30% at 20% 40%, rgba(80,20,120,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 20% at 75% 65%, rgba(20,60,120,0.15) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 25% at 55% 20%, rgba(120,40,60,0.10) 0%, transparent 70%);
+  }
+
+  /* ── Stars ── */
+  .stars {
+    position: absolute;
+    inset: 0;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: var(--min-op, 0.3); transform: scale(1); }
+    50%      { opacity: 1;                  transform: scale(1.4); }
+  }
+
+  /* ── Scene centre ── */
+  .scene {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    /* size anchor — everything else is relative to this */
+    width: 0; height: 0;
+  }
+
+  /* ── Sun ── */
+  .sun {
+    position: absolute;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 36%, #fff8e0 0%, #ffe44d 22%, #ff9800 55%, #e65100 100%);
+    box-shadow:
+      0 0 20px  8px  #ffe87c,
+      0 0 50px  20px #ffb300cc,
+      0 0 90px  40px #ff670066,
+      0 0 160px 70px #ff330033;
+    transform: translate(-50%, -50%);
+    animation: sun-pulse 4s ease-in-out infinite;
+  }
+  @keyframes sun-pulse {
+    0%,100% { box-shadow: 0 0 20px 8px #ffe87c, 0 0 50px 20px #ffb300cc, 0 0 90px 40px #ff670066, 0 0 160px 70px #ff330033; }
+    50%      { box-shadow: 0 0 28px 14px #fff4a0, 0 0 70px 30px #ffc400cc, 0 0 120px 55px #ff880055, 0 0 200px 90px #ff440044; }
+  }
+
+  /* solar flare wisps */
+  .flare {
+    position: absolute;
+    top: 50%; left: 50%;
+    border-radius: 50%;
+    transform-origin: center center;
+    animation: flare-spin var(--fs, 8s) linear infinite;
+    opacity: 0.6;
+  }
+  .flare::after {
+    content: '';
+    position: absolute;
+    background: radial-gradient(ellipse at center, #ffdd6688, transparent 70%);
+    border-radius: 50%;
+  }
+  .flare-1 { width: 110px; height: 30px; margin: -15px 0 0 -55px; }
+  .flare-1::after { width: 110px; height: 30px; top: 0; left: 0; }
+  .flare-2 { width: 90px; height: 20px; margin: -10px 0 0 -45px; --fs: 5.5s; }
+  .flare-2::after { width: 90px; height: 20px; top: 0; left: 0; }
+  @keyframes flare-spin { to { transform: rotate(360deg); } }
+
+  /* ── Earth orbit ring ── */
+  .earth-orbit {
+    position: absolute;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: 1px solid rgba(100,160,255,0.18);
+    transform: translate(-50%, -50%);
+    animation: orbit-earth 12s linear infinite;
+  }
+  @keyframes orbit-earth { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  /* ── Earth ── */
+  .earth-wrapper {
+    position: absolute;
+    top: 0; left: 50%;
+    margin-left: -16px;
+    margin-top: -16px;
+  }
+  .earth {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 32%, #a8d8ea 0%, #1a73c4 35%, #0a3d6b 65%, #072b4f 100%);
+    box-shadow:
+      inset -6px -4px 10px rgba(0,0,0,0.55),
+      0 0 10px 3px rgba(80,160,255,0.5),
+      0 0 22px 8px rgba(40,100,220,0.25);
+    position: relative;
+    animation: earth-self-rotate 6s linear infinite;
+  }
+  /* continent blobs */
+  .earth::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 42% 38%, rgba(34,139,34,0.7) 18%, transparent 19%),
+      radial-gradient(circle at 62% 50%, rgba(34,139,34,0.55) 13%, transparent 14%),
+      radial-gradient(circle at 28% 60%, rgba(34,139,34,0.5) 10%, transparent 11%),
+      radial-gradient(circle at 72% 30%, rgba(180,160,100,0.4) 8%, transparent 9%);
+    animation: earth-self-rotate 6s linear infinite reverse;
+  }
+  /* atmosphere glow */
+  .earth::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(150,210,255,0.25) 0%, transparent 70%);
+    box-shadow: inset 0 0 6px 2px rgba(100,180,255,0.3);
+  }
+  @keyframes earth-self-rotate {
+    to { filter: hue-rotate(0deg); } /* keeps spin via parent */
+  }
+
+  /* ── Moon orbit ring (relative to earth) ── */
+  .moon-orbit {
+    position: absolute;
+    width: 68px; height: 68px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,200,220,0.15);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: orbit-moon 3.5s linear infinite;
+  }
+  @keyframes orbit-moon { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  /* ── Moon ── */
+  .moon-wrapper {
+    position: absolute;
+    top: 0; left: 50%;
+    margin-left: -7px;
+    margin-top: -7px;
+  }
+  .moon {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, #f0eeea 0%, #c8c4b8 45%, #9e9a90 100%);
+    box-shadow:
+      inset -3px -2px 5px rgba(0,0,0,0.4),
+      0 0 6px 2px rgba(220,220,255,0.5);
+    position: relative;
+  }
+  /* crater texture */
+  .moon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 40%, rgba(0,0,0,0.2) 10%, transparent 11%),
+      radial-gradient(circle at 65% 55%, rgba(0,0,0,0.15) 7%, transparent 8%),
+      radial-gradient(circle at 50% 25%, rgba(0,0,0,0.12) 5%, transparent 6%);
+  }
+
+  /* ── Moon light tail ── */
+  .moon-tail {
+    position: absolute;
+    top: 7px; left: 7px;
+    width: 0; height: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+  /* Each tail segment is a fading streak extending behind the moon */
+  .tail-segment {
+    position: absolute;
+    top: 0; left: 0;
+    width: var(--tw, 40px);
+    height: 3px;
+    border-radius: 2px;
+    transform-origin: right center;
+    transform: rotate(var(--angle, 0deg)) translateX(-100%);
+    background: linear-gradient(to left, rgba(200,220,255, var(--op, 0.6)), transparent);
+    filter: blur(var(--blur, 1px));
+    margin-top: -1.5px;
+  }
+
+  /* Prebuilt tail via pseudo – simpler and reliable in pure CSS */
+  .moon-glow-tail {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 70px; height: 8px;
+    border-radius: 0 4px 4px 0;
+    transform-origin: left center;
+    /* points "behind" moon relative to orbit direction (moon travels CCW top→left) */
+    background: linear-gradient(to left,
+      rgba(180,210,255,0.7)  0%,
+      rgba(140,180,255,0.4) 30%,
+      rgba(100,140,255,0.15) 60%,
+      transparent 100%);
+    filter: blur(2.5px);
+    margin-top: -4px;
+    margin-left: 0;
+    /* counter-rotate to keep tail pointing away from direction of travel */
+    animation: tail-counter 3.5s linear infinite;
+  }
+  @keyframes tail-counter {
+    /* orbit goes CW so tail must point in -X direction relative to orbit */
+    from { transform: rotate(90deg); }
+    to   { transform: rotate(90deg + 360deg); }
+  }
+
+  /* secondary softer tail */
+  .moon-glow-tail-2 {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 100px; height: 14px;
+    border-radius: 0 6px 6px 0;
+    transform-origin: left center;
+    background: linear-gradient(to left,
+      rgba(160,200,255,0.4) 0%,
+      rgba(100,150,255,0.15) 40%,
+      transparent 100%);
+    filter: blur(5px);
+    margin-top: -7px;
+    animation: tail-counter 3.5s linear infinite;
+  }
+
+  /* ── Shooting stars ── */
+  .shooting-star {
+    position: absolute;
+    width: var(--len, 60px);
+    height: 1.5px;
+    background: linear-gradient(to right, transparent, #fff, transparent);
+    border-radius: 1px;
+    opacity: 0;
+    animation: shoot var(--sd, 6s) linear infinite var(--sdelay, 0s);
+    transform: rotate(var(--srot, -30deg));
+  }
+  @keyframes shoot {
+    0%   { opacity: 0;   transform: rotate(var(--srot,-30deg)) translateX(0); }
+    5%   { opacity: 1; }
+    30%  { opacity: 0;   transform: rotate(var(--srot,-30deg)) translateX(200px); }
+    100% { opacity: 0;   transform: rotate(var(--srot,-30deg)) translateX(200px); }
+  }
+
+  /* labels */
+  .label {
+    position: absolute;
+    color: rgba(255,255,255,0.55);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    font-family: 'Courier New', monospace;
+  }
+</style>
+</head>
+<body>
+<div class="viewport">
+
+  <!-- Galaxy nebula bg -->
+  <div class="galaxy"></div>
+
+  <!-- Stars -->
+  <div class="stars" id="stars"></div>
+
+  <!-- Shooting stars -->
+  <div class="shooting-star" style="top:15%;left:10%;--len:80px;--sd:7s;--sdelay:0s;--srot:-25deg;"></div>
+  <div class="shooting-star" style="top:30%;left:60%;--len:55px;--sd:9s;--sdelay:3s;--srot:-40deg;"></div>
+  <div class="shooting-star" style="top:70%;left:5%; --len:70px;--sd:11s;--sdelay:6s;--srot:-20deg;"></div>
+  <div class="shooting-star" style="top:8%; left:40%;--len:50px;--sd:8s; --sdelay:1.5s;--srot:-35deg;"></div>
+
+  <!-- Scene -->
+  <div class="scene">
+
+    <!-- Sun -->
+    <div class="sun">
+      <div class="flare flare-1"></div>
+      <div class="flare flare-2" style="--fs:5.5s;transform:rotate(60deg)"></div>
+    </div>
+    <div class="label" style="top:46px;left:-18px;">☀ Sol</div>
+
+    <!-- Earth orbit -->
+    <div class="earth-orbit">
+      <div class="earth-wrapper">
+        <div class="earth"></div>
+        <!-- Moon system anchored to Earth -->
+        <div class="moon-orbit" style="width:68px;height:68px;">
+          <!-- Tail elements (counter-animated inside orbit) -->
+          <div class="moon-glow-tail"></div>
+          <div class="moon-glow-tail-2"></div>
+          <div class="moon-wrapper">
+            <div class="moon"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="label" style="top:-126px;left:2px;opacity:0.5;">— Earth orbit</div>
+
+  </div><!-- /scene -->
+
+</div><!-- /viewport -->
+
+<script>
+  // Generate stars procedurally
+  const starsEl = document.getElementById('stars');
+  const vp = document.querySelector('.viewport');
+  const W = vp.clientWidth || 390;
+  const H = vp.clientHeight || 693;
+
+  for (let i = 0; i < 220; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() < 0.08 ? (Math.random() * 2 + 1.5) : (Math.random() * 1.2 + 0.4);
+    const x = Math.random() * 100;
+    const y = Math.random() * 100;
+    const dur = (Math.random() * 4 + 2).toFixed(1);
+    const delay = -(Math.random() * 5).toFixed(1);
+    const minOp = (Math.random() * 0.3 + 0.1).toFixed(2);
+    // slight color tints
+    const tints = ['#fff','#fff','#fff','#ffe8c0','#c0d8ff','#ffd0ff'];
+    const color = tints[Math.floor(Math.random() * tints.length)];
+    Object.assign(s.style, {
+      width: size + 'px',
+      height: size + 'px',
+      left: x + '%',
+      top:  y + '%',
+      background: color,
+      '--dur': dur + 's',
+      '--delay': delay + 's',
+      '--min-op': minOp,
+      boxShadow: size > 1.8 ? `0 0 ${size*2}px ${color}` : 'none'
+    });
+    starsEl.appendChild(s);
+  }
+</script>
+</body>
+</html>
